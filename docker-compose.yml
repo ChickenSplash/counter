@@ -1,0 +1,29 @@
+name: counter
+
+services:
+  counter:
+    build: .
+    container_name: counter
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    environment:
+      ALLOWED_ORIGINS: https://counter.chickensplash.dpdns.org
+    volumes:
+      - counter_data:/data
+      - ./public:/app/public:ro
+    networks: [edge]
+    healthcheck:
+      test: ['CMD', '/app/counter', 'healthcheck']
+      interval: 30s
+      timeout: 5s
+      start_period: 5s
+      retries: 3
+
+volumes:
+  counter_data:
+
+networks:
+  edge:
+    external: true

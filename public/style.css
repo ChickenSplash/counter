@@ -1,0 +1,131 @@
+:root {
+  --background: #f4f4f5;
+  --text: #18181b;
+  --muted: #71717a;
+  --button: #18181b;
+  --button-text: #fafafa;
+  --live: #16a34a;
+  --offline: #a1a1aa;
+  font-family: system-ui, sans-serif;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #18181b;
+    --text: #fafafa;
+    --muted: #a1a1aa;
+    --button: #e4e4e7;
+    --button-text: #18181b;
+    --live: #4ade80;
+    --offline: #52525b;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  background: var(--background);
+  color: var(--text);
+}
+
+main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2rem;
+  padding: 2rem;
+}
+
+.count {
+  margin: 0;
+  font-size: clamp(4rem, 18vw, 10rem);
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+}
+
+.press {
+  min-width: 12rem;
+  min-height: 4rem;
+  padding: 0 2.5rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--button);
+  color: var(--button-text);
+  font: inherit;
+  font-size: 1.5rem;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  transition:
+    transform 80ms ease-out,
+    opacity 150ms ease-out;
+}
+
+.press:hover {
+  opacity: 0.9;
+}
+
+.press:active {
+  transform: scale(0.96);
+}
+
+.press:focus-visible {
+  outline: 3px solid var(--muted);
+  outline-offset: 4px;
+}
+
+.press:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.press.pressed {
+  animation: pop 180ms ease-out;
+}
+
+@keyframes pop {
+  50% {
+    transform: scale(1.06);
+  }
+}
+
+.status {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.status::before {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--offline);
+}
+
+.status[data-state='live']::before {
+  background: var(--live);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .press {
+    transition: none;
+  }
+
+  .press.pressed {
+    animation: none;
+  }
+}

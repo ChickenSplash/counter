@@ -1,0 +1,25 @@
+name: counter-dev
+
+services:
+  counter:
+    build: ..
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    environment:
+      ALLOWED_ORIGINS: http://localhost:8094
+    ports:
+      - 127.0.0.1:8094:3000
+    volumes:
+      - counter_data:/data
+      - ../public:/app/public:ro
+    healthcheck:
+      test: ['CMD', '/app/counter', 'healthcheck']
+      interval: 30s
+      timeout: 5s
+      start_period: 5s
+      retries: 3
+
+volumes:
+  counter_data:
