@@ -1,24 +1,22 @@
 :root {
   --background: #f4f4f5;
-  --text: #18181b;
-  --muted: #71717a;
-  --button: #18181b;
-  --button-text: #fafafa;
-  --live: #16a34a;
-  --offline: #a1a1aa;
+  --count: #27272a;
+  --face-light: #ff8f87;
+  --face: #ff4d5a;
+  --face-dark: #d81e3a;
+  --edge: #a3162d;
+  --shadow: rgb(120 20 40 / 0.35);
+  --size: clamp(12rem, 62vmin, 22rem);
+  --depth: calc(var(--size) * 0.045);
   font-family: system-ui, sans-serif;
   color-scheme: light dark;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #18181b;
-    --text: #fafafa;
-    --muted: #a1a1aa;
-    --button: #e4e4e7;
-    --button-text: #18181b;
-    --live: #4ade80;
-    --offline: #52525b;
+    --background: #141416;
+    --count: #e4e4e7;
+    --shadow: rgb(0 0 0 / 0.6);
   }
 }
 
@@ -32,92 +30,96 @@ body {
   display: grid;
   place-items: center;
   background: var(--background);
-  color: var(--text);
 }
 
 main {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2rem;
+  gap: clamp(2rem, 6vmin, 3.5rem);
   padding: 2rem;
 }
 
-.count {
-  margin: 0;
-  font-size: clamp(4rem, 18vw, 10rem);
-  font-weight: 700;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.03em;
-}
-
 .press {
-  min-width: 12rem;
-  min-height: 4rem;
-  padding: 0 2.5rem;
+  position: relative;
+  width: var(--size);
+  aspect-ratio: 1;
+  padding: 0;
   border: 0;
-  border-radius: 999px;
-  background: var(--button);
-  color: var(--button-text);
-  font: inherit;
-  font-size: 1.5rem;
-  font-weight: 600;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 22%, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0) 38%),
+    radial-gradient(circle at 50% 40%, var(--face-light), var(--face) 55%, var(--face-dark));
+  box-shadow:
+    inset 0 calc(var(--size) * -0.04) calc(var(--size) * 0.08) rgb(0 0 0 / 0.22),
+    inset 0 calc(var(--size) * 0.02) calc(var(--size) * 0.03) rgb(255 255 255 / 0.35),
+    0 var(--depth) 0 var(--edge),
+    0 calc(var(--depth) * 2.5) calc(var(--size) * 0.14) var(--shadow);
   cursor: pointer;
   touch-action: manipulation;
   user-select: none;
+  -webkit-tap-highlight-color: transparent;
   transition:
-    transform 80ms ease-out,
-    opacity 150ms ease-out;
+    transform 70ms ease-out,
+    box-shadow 70ms ease-out,
+    filter 200ms ease-out,
+    opacity 200ms ease-out;
 }
 
 .press:hover {
-  opacity: 0.9;
+  filter: brightness(1.05);
 }
 
 .press:active {
-  transform: scale(0.96);
+  transform: translateY(calc(var(--depth) * 0.8));
+  box-shadow:
+    inset 0 calc(var(--size) * -0.03) calc(var(--size) * 0.06) rgb(0 0 0 / 0.28),
+    inset 0 calc(var(--size) * 0.02) calc(var(--size) * 0.03) rgb(255 255 255 / 0.3),
+    0 calc(var(--depth) * 0.2) 0 var(--edge),
+    0 calc(var(--depth) * 0.8) calc(var(--size) * 0.06) var(--shadow);
 }
 
 .press:focus-visible {
-  outline: 3px solid var(--muted);
-  outline-offset: 4px;
+  outline: 4px solid var(--face-light);
+  outline-offset: calc(var(--depth) + 6px);
 }
 
 .press:disabled {
-  opacity: 0.4;
+  opacity: 0.5;
+  filter: saturate(0.3);
   cursor: default;
 }
 
-.press.pressed {
-  animation: pop 180ms ease-out;
+.press::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
 }
 
-@keyframes pop {
-  50% {
-    transform: scale(1.06);
+.press.pressed::after {
+  animation: ring 450ms ease-out;
+}
+
+@keyframes ring {
+  from {
+    box-shadow: 0 0 0 0 rgb(255 77 90 / 0.45);
+  }
+
+  to {
+    box-shadow: 0 0 0 calc(var(--size) * 0.12) rgb(255 77 90 / 0);
   }
 }
 
-.status {
-  margin: 0;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  color: var(--muted);
-  font-size: 0.875rem;
-}
-
-.status::before {
-  content: '';
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 50%;
-  background: var(--offline);
-}
-
-.status[data-state='live']::before {
-  background: var(--live);
+.count {
+  margin: var(--depth) 0 0;
+  color: var(--count);
+  font-size: clamp(2.75rem, 10vmin, 4.5rem);
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -125,7 +127,7 @@ main {
     transition: none;
   }
 
-  .press.pressed {
+  .press.pressed::after {
     animation: none;
   }
 }
