@@ -1,6 +1,8 @@
 const count = document.getElementById('count');
+const wrapper = document.getElementById('button');
 const button = document.getElementById('press');
 const format = new Intl.NumberFormat('en-GB');
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 let socket;
 let attempts = 0;
@@ -30,9 +32,12 @@ function connect() {
 button.addEventListener('click', () => {
   if (socket?.readyState !== WebSocket.OPEN) return;
   socket.send('press');
-  button.classList.remove('pressed');
-  void button.offsetWidth;
-  button.classList.add('pressed');
+  if (reducedMotion.matches) return;
+  // A ring per press, so quick presses overlap instead of restarting one animation.
+  const ring = document.createElement('span');
+  ring.className = 'ring';
+  ring.addEventListener('animationend', () => ring.remove());
+  wrapper.append(ring);
 });
 
 connect();

@@ -4,8 +4,11 @@
   --face-light: #ff8f87;
   --face: #ff4d5a;
   --face-dark: #d81e3a;
-  --edge: #a3162d;
+  --side-light: #c8243f;
+  --side: #a3162d;
+  --side-dark: #6e0c1d;
   --shadow: rgb(120 20 40 / 0.35);
+  --contact: rgb(60 0 10 / 0.35);
   --size: clamp(12rem, 62vmin, 22rem);
   --depth: calc(var(--size) * 0.045);
   font-family: system-ui, sans-serif;
@@ -17,6 +20,7 @@
     --background: #141416;
     --count: #e4e4e7;
     --shadow: rgb(0 0 0 / 0.6);
+    --contact: rgb(0 0 0 / 0.6);
   }
 }
 
@@ -40,8 +44,53 @@ main {
   padding: 2rem;
 }
 
-.press {
+.button {
   position: relative;
+  isolation: isolate;
+  width: var(--size);
+  height: calc(var(--size) + var(--depth));
+  transition: filter 200ms ease-out, opacity 200ms ease-out;
+}
+
+/* The side of the button: the face's circle swept down by the depth, shaded as a curved wall. */
+.button::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: calc(var(--size) / 2);
+  background:
+    linear-gradient(to bottom, rgb(0 0 0 / 0) 50%, rgb(0 0 0 / 0.25)),
+    linear-gradient(
+      to right,
+      var(--side-dark),
+      var(--side) 18%,
+      var(--side-light) 50%,
+      var(--side) 82%,
+      var(--side-dark)
+    );
+  box-shadow:
+    0 calc(var(--depth) * 0.4) calc(var(--depth) * 0.8) var(--contact),
+    0 calc(var(--depth) * 2) calc(var(--size) * 0.14) var(--shadow);
+  transition: box-shadow 70ms ease-out;
+}
+
+.button:has(.press:active)::before {
+  box-shadow:
+    0 calc(var(--depth) * 0.2) calc(var(--depth) * 0.4) var(--contact),
+    0 var(--depth) calc(var(--size) * 0.08) var(--shadow);
+}
+
+.button:has(.press:disabled) {
+  opacity: 0.5;
+  filter: saturate(0.3);
+}
+
+.press {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
   width: var(--size);
   aspect-ratio: 1;
   padding: 0;
@@ -53,17 +102,14 @@ main {
   box-shadow:
     inset 0 calc(var(--size) * -0.04) calc(var(--size) * 0.08) rgb(0 0 0 / 0.22),
     inset 0 calc(var(--size) * 0.02) calc(var(--size) * 0.03) rgb(255 255 255 / 0.35),
-    0 var(--depth) 0 var(--edge),
-    0 calc(var(--depth) * 2.5) calc(var(--size) * 0.14) var(--shadow);
+    inset 0 -1px 1px rgb(255 255 255 / 0.25);
   cursor: pointer;
   touch-action: manipulation;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
   transition:
     transform 70ms ease-out,
-    box-shadow 70ms ease-out,
-    filter 200ms ease-out,
-    opacity 200ms ease-out;
+    filter 200ms ease-out;
 }
 
 .press:hover {
@@ -72,11 +118,6 @@ main {
 
 .press:active {
   transform: translateY(calc(var(--depth) * 0.8));
-  box-shadow:
-    inset 0 calc(var(--size) * -0.03) calc(var(--size) * 0.06) rgb(0 0 0 / 0.28),
-    inset 0 calc(var(--size) * 0.02) calc(var(--size) * 0.03) rgb(255 255 255 / 0.3),
-    0 calc(var(--depth) * 0.2) 0 var(--edge),
-    0 calc(var(--depth) * 0.8) calc(var(--size) * 0.06) var(--shadow);
 }
 
 .press:focus-visible {
@@ -85,21 +126,19 @@ main {
 }
 
 .press:disabled {
-  opacity: 0.5;
-  filter: saturate(0.3);
   cursor: default;
 }
 
-.press::after {
-  content: '';
+.ring {
   position: absolute;
-  inset: 0;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  width: var(--size);
+  aspect-ratio: 1;
   border-radius: 50%;
   pointer-events: none;
-}
-
-.press.pressed::after {
-  animation: ring 450ms ease-out;
+  animation: ring 500ms ease-out forwards;
 }
 
 @keyframes ring {
@@ -113,7 +152,7 @@ main {
 }
 
 .count {
-  margin: var(--depth) 0 0;
+  margin: 0;
   color: var(--count);
   font-size: clamp(2.75rem, 10vmin, 4.5rem);
   font-weight: 700;
@@ -123,11 +162,8 @@ main {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .press {
+  .press,
+  .button::before {
     transition: none;
-  }
-
-  .press.pressed::after {
-    animation: none;
   }
 }
