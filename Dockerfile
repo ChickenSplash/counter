@@ -3,11 +3,10 @@
 FROM rust:1-alpine AS build
 WORKDIR /src
 COPY Cargo.toml Cargo.lock ./
+# Dependencies build against a stub main in their own layer, so code changes don't rebuild them.
+RUN mkdir src && echo 'fn main() {}' > src/main.rs && cargo build --release --locked && rm -rf src
 COPY src src
-# Cache mounts keep downloaded crates and compiled dependencies between builds.
-RUN --mount=type=cache,target=/usr/local/cargo/registry \
-    --mount=type=cache,target=/src/target \
-    cargo build --release --locked && cp target/release/counter /counter
+RUN touch src/main.rs && cargo build --release --locked && cp target/release/counter /counter
 RUN mkdir /data
 
 FROM scratch
