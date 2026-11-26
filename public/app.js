@@ -29,15 +29,24 @@ function connect() {
   });
 }
 
-button.addEventListener('click', () => {
-  if (socket?.readyState !== WebSocket.OPEN) return;
-  socket.send('press');
+// A ring per press, so quick presses overlap instead of restarting one animation.
+function ring() {
   if (reducedMotion.matches) return;
-  // A ring per press, so quick presses overlap instead of restarting one animation.
   const ring = document.createElement('span');
   ring.className = 'ring';
   ring.addEventListener('animationend', () => ring.remove());
   wrapper.append(ring);
+}
+
+// Pointers show the ring as the button goes down; keyboard presses only fire click.
+button.addEventListener('pointerdown', (event) => {
+  if (event.button === 0 && !button.disabled) ring();
+});
+
+button.addEventListener('click', (event) => {
+  if (socket?.readyState !== WebSocket.OPEN) return;
+  socket.send('press');
+  if (event.detail === 0) ring();
 });
 
 connect();

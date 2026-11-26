@@ -143,6 +143,11 @@ main {
   border-radius: 50%;
   pointer-events: none;
   animation: ring 500ms ease-out forwards;
+  transition: transform 70ms ease-out;
+}
+
+.button:has(.press:active) .ring {
+  transform: translateY(calc(var(--depth) * 0.8));
 }
 
 @keyframes ring {
