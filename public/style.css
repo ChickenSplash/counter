@@ -52,15 +52,16 @@ main {
   transition: filter 200ms ease-out, opacity 200ms ease-out;
 }
 
-/* The side of the button: the face's circle swept down by the depth, shaded as a curved wall. */
+/* The side of the button: the lower half of the face's circle swept down by the depth, shaded as a
+   curved wall. It starts at the middle so nothing of it shows above the face when pressed. */
 .button::before {
   content: '';
   position: absolute;
-  inset: 0;
+  inset: calc(var(--size) / 2) 0 0;
   z-index: 0;
-  border-radius: calc(var(--size) / 2);
+  border-radius: 0 0 calc(var(--size) / 2) calc(var(--size) / 2);
   background:
-    linear-gradient(to bottom, rgb(0 0 0 / 0) 50%, rgb(0 0 0 / 0.25)),
+    linear-gradient(to bottom, rgb(0 0 0 / 0), rgb(0 0 0 / 0.25)),
     linear-gradient(
       to right,
       var(--side-dark),
@@ -72,10 +73,13 @@ main {
   box-shadow:
     0 calc(var(--depth) * 0.4) calc(var(--depth) * 0.8) var(--contact),
     0 calc(var(--depth) * 2) calc(var(--size) * 0.14) var(--shadow);
-  transition: box-shadow 70ms ease-out;
+  transition:
+    top 70ms ease-out,
+    box-shadow 70ms ease-out;
 }
 
 .button:has(.press:active)::before {
+  top: calc(var(--size) / 2 + var(--depth) * 0.8);
   box-shadow:
     0 calc(var(--depth) * 0.2) calc(var(--depth) * 0.4) var(--contact),
     0 var(--depth) calc(var(--size) * 0.08) var(--shadow);
